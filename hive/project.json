@@ -4,7 +4,7 @@
  "repo": "biaphotoparis/sortnetBee",
  "branch": "hive",
  "published": "main",
- "paused": true,
+ "paused": false,
  "tasks": "hive/tasks.jsonl",
  "check": "python3 -I -B bee/judge/sortnet.py",
  "protected": [

@@ -1,5 +1,5 @@
 {
- "publish": "no",
+ "publish": "yes",
  "revert": "yes",
  "cut": "yes",
  "recut_released": "ask",

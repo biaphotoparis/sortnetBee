@@ -43,7 +43,8 @@
   "kind": "common",
   "options_task": "sortnet-0001",
   "repetitions": 1,
-  "timeout_seconds": 120,
+  "timeout_seconds": 600,
+  "retire": {"d79d52491ea4": "timeout 120 left the judge 1 s (issue 183)"},
   "metrics": [
    "suspects",
    "outputs_compared",

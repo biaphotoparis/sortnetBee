@@ -1,0 +1,19 @@
+# n	size	depth	: the best known sorting network for n inputs: fewest comparators, then fewest layers at that size.
+# Snapshot of Bert Dobbelaere's tables of smallest and fastest sorting networks (https://bertdobbelaere.github.io/sorting_networks.html), read on 2026-12-17.
+# Only these figures are used; no network of that page is held by the project. n=29: 164 comparators, 15 layers (the page's 165/14 network has more comparators).
+17	71	12
+18	77	12
+19	85	12
+20	91	12
+21	99	15
+22	106	13
+23	114	14
+24	120	13
+25	130	15
+26	138	15
+27	147	16
+28	155	14
+29	164	15
+30	172	14
+31	180	14
+32	185	14

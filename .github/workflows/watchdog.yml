@@ -1,0 +1,77 @@
+# The hive's watchdog in a project's own repository (docs/hosting.md in Bee-ruche/hive, "The watchdog: one issue, kept
+# by the hour"): each hour, on a schedule of its own and apart from the run, it reads what is due from the project's
+# clone and keeps one issue, « Hive: action due », which GitHub notifies the repository's watchers of only when an item
+# has been due longer than alarm_hours (hive/controller.json on the default branch, 6 when it says nothing), or when no
+# run wrote the feed for that long. It is not a job of the run's caller: it goes on when runs fail or stop, and when
+# the architect's controller is dead (the machine off, Docker down, no tokens left).
+# Copied to the project's .github/workflows/watchdog.yml, on its default branch, with the forty zeros replaced by the
+# commit of Bee-ruche/hive's main the project runs (the same commit as both uses lines of hive.yml: a new pin changes
+# the three together; forty zeros name no commit, and nothing runs until one is written there). It runs on the
+# project's default branch alone: its first step fails on any other ref, loudly, never skipped in silence. A caller
+# that also has the signal's job (signal.yml) takes it out: two writers of one issue, and this job fails while that one
+# is there. Its token writes the repository's issues, nothing else. The token reaches one step alone, which runs
+# nothing but tools/hive/watchdog.sh of that commit with gh; the steps before it take the hive's code and the
+# project, with no account (a public project, as every project the hive reads), and run hive.py due --offline, which
+# asks GitHub nothing and prints no word a member or a candidate wrote. Every value reaches a step through env:, never
+# written into its script. A failure fails the job, which the workflow's page shows.
+# tools/hive/test_hive.py (TestTheWatchdogWorkflow) holds this example.
+name: Hive watchdog
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: hive-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      issues: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: On the project's default branch alone, the hive's code at the commit this project runs, a commit of Bee-ruche/hive's main (no token)
+        env:
+          COMMIT: "0000000000000000000000000000000000000000"
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          default="$(git ls-remote --symref "https://github.com/$REPOSITORY" HEAD | sed -n 's|^ref: \(refs/heads/[^[:space:]]*\)[[:space:]]*HEAD$|\1|p')"
+          if [ -z "$default" ] || [ "$REF" != "$default" ]; then
+            echo "::error::this workflow runs on the project's default branch alone (${default:-not read}), not on $REF"
+            exit 1
+          fi
+          if ! [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || [ "$COMMIT" = 0000000000000000000000000000000000000000 ]; then
+            echo "::error::write the commit of Bee-ruche/hive's main this project runs in place of the forty zeros"
+            exit 1
+          fi
+          git clone --quiet https://github.com/Bee-ruche/hive protocol
+          if ! git -C protocol merge-base --is-ancestor "$COMMIT" refs/remotes/origin/main; then
+            echo "::error::$COMMIT is not a commit of Bee-ruche/hive's main: nothing is done"
+            exit 1
+          fi
+          git -C protocol checkout --quiet --detach "$COMMIT"
+      - name: What is due, read from the project's clone alone (no token; due asks GitHub nothing)
+        id: due
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set +e -u
+          git clone --quiet "https://github.com/$REPOSITORY" project || echo "::warning::the project could not be cloned"
+          python3 -I protocol/tools/hive/hive.py due --offline --project "$REPOSITORY" --repo project --registry protocol > due.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat due.txt
+          bash protocol/tools/hive/watchdog.sh read project facts.txt
+      - name: The issue, kept (the issues' token, gh alone)
+        env:
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.due.outputs.code }}
+        run: |
+          bash protocol/tools/hive/watchdog.sh write due.txt "$CODE" facts.txt

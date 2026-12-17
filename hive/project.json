@@ -1,0 +1,60 @@
+{
+ "protocol": 1,
+ "project": "sortnet",
+ "repo": "biaphotoparis/sortnetBee",
+ "branch": "hive",
+ "published": "main",
+ "paused": true,
+ "tasks": "hive/tasks.jsonl",
+ "check": "python3 -I -B bee/judge/sortnet.py",
+ "protected": [
+  "bee/**",
+  ".github/**",
+  "hive/**",
+  "README.md",
+  "LICENSE",
+  ".gitignore",
+  ".gitattributes"
+ ],
+ "backoff_hours": 0,
+ "deal_hours": 3,
+ "members": {
+  "only": [344129072],
+  "min_account_age_days": 0,
+  "all_trusted": true,
+  "deals_per_day": 50
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5"
+ ],
+ "limits": {
+  "files": 1,
+  "file_bytes": 16384,
+  "line_bytes": 16,
+  "changed_lines": 800
+ },
+ "cutter": {
+  "open": 6
+ },
+ "judge": {
+  "kind": "common",
+  "options_task": "sortnet-0001",
+  "repetitions": 1,
+  "timeout_seconds": 600,
+  "metrics": [
+   "suspects",
+   "outputs_compared",
+   "value_excess",
+   "base_excess",
+   "sure_excess",
+   "worse_excess"
+  ],
+  "confirm": ["sure_excess"],
+  "require": [
+   {"name": "suspects", "max": 0}
+  ]
+ }
+}

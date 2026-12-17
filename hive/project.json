@@ -43,7 +43,7 @@
   "kind": "common",
   "options_task": "sortnet-0001",
   "repetitions": 1,
-  "timeout_seconds": 600,
+  "timeout_seconds": 120,
   "metrics": [
    "suspects",
    "outputs_compared",
